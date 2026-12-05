@@ -533,3 +533,13 @@ Prepared user-requested account-continuity handover on 2026-11-24: docs/ACCOUNT_
 - Prepared portable account-continuity context, reviewed source archive and continuation instructions without changing phase approvals
 
 Next action: Use artifacts/account-handover/SkinDiseaseAI-context.txt in the next account, or open this existing repository in an available IDE coding assistant and follow docs/ACCOUNT_HANDOVER.md. Inspect actual Git/state and remain within approved Phase 7; obtain explicit approval before Phase 8, deployment or mobile. Preserve deferred Groq setup and pending college training, evaluated-model and scoped Grad-CAM evidence.
+
+## 2026-12-05T17:33:18.419958+00:00 — phase_7
+
+Status: awaiting_approval
+
+Prepared DGX SSH training guidance on 2026-12-05 after the user requested DGX training and confirmed SSH/terminal access. Added docs/DGX_TRAINING.md covering private complete-package transfer, architecture/driver and allocation discovery, conditional pinned environment setup, GPU smoke, one saved E1 epoch, sequential E1-E4 resume, Slurm alternatives and result return. Verified the existing 2,973,268,386-byte training ZIP SHA-256 against its receipt, checked included launcher hashes and CLI flags, and checked documentation formatting. Refreshed local chat archives. No application code, training package contents or phase approvals changed; no DGX connection, Linux installation, GPU test or training executed.
+
+- Prepared checksum-verified DGX SSH training handoff with GPU/environment checks and resumable E1-E4 execution instructions
+
+Next action: Obtain DGX nvidia-smi and uname -m output plus the college allocation method and persistent-storage path. Follow docs/DGX_TRAINING.md within existing E1-E4 training approvals: select a compatible environment, verify the transferred package, pass all-model GPU smoke and one saved E1 epoch before the full resumable run. Preserve existing Phase 7 scope, deferred Groq setup and pending real-model/Grad-CAM evidence; Phase 8, deployment and mobile require explicit approval.
