@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "project": "SkinDiseaseAI",
-  "updated_at": "2026-12-05T18:09:03.119588+00:00",
+  "updated_at": "2026-12-05T18:19:46.589950+00:00",
   "phase": "phase_7",
   "status": "awaiting_requirements",
-  "summary": "Completed the user-authorized existing-chatbot upgrade on 2026-12-05. Added automatic/manual English-Hindi-Hinglish routing and common shorthand normalization, bounded concern/follow-up planning, context-aware retrieval with five verified AAD/NHS care notes, explicit missing-result/opt-in guidance and uncalibrated-score wording, multilingual safety extensions, five localized suggestions and consent-aware retry without duplicate visible messages. Retained existing architecture, trusted prediction middleware, session/privacy/disable controls, website theme and all classifier/preprocessing/training/evaluation behavior; added no dependencies or voice features. Final validation: all 191 repository tests passed, including 110 backend tests; final 62 Chrome checks passed, desktop/320px screenshots reviewed, pip check and diff/protected-path checks passed. Existing Starlette/httpx test-client deprecation warning remains. Updated setup/checklist/report/approval/resume records and refreshed local chat archive. No live provider or evaluated-model acceptance claimed; no DGX job started.",
-  "next_action": "Review the updated local chatbot after restarting Uvicorn and reloading. Ordinary AI replies require private server-side provider/model configuration; preserve the selected Groq preference and deferred activation until the user is ready. Then evaluate live English/Hindi/Hinglish quality, follow-ups and safety using docs/CHATBOT.md and docs/phase-reports/chatbot-upgrade.md. Await actual evaluated college model artifacts for real prediction explanations and scoped Grad-CAM acceptance. DGX training remains on hold until the user says to start; Phase 8, deployment and mobile require separate approval.",
+  "summary": "Prepared the user-requested private root .env for Groq compatible chat on 2026-12-05, leaving SKINAI_CHAT_API_KEY blank for private user entry. Installed optional python-dotenv 1.2.4 in the local project venv so Uvicorn --env-file .env works. Verified Uvicorn environment-file loading and the non-secret provider/base/model settings without printing any key; pip check passed, .env is ignored and untracked, and documentation diff checks passed. Updated AGENTS.md and docs/CHATBOT.md with private-file launch instructions and pending live acceptance. No API key supplied, live provider call, application test rerun, server startup or DGX training performed. Existing 191-test/62-browser results remain historical upgrade evidence.",
+  "next_action": "Open the private repository-root .env and supply the Groq key after SKINAI_CHAT_API_KEY= locally, then use a fresh PowerShell terminal to start Uvicorn with --env-file .env and reload the dashboard. Keep keys out of chat, frontend and Git. Evaluate actual provider compatibility and English/Hindi/Hinglish quality/safety once private activation is ready. Real-model/Grad-CAM acceptance remains pending; DGX training is on hold and Phase 8/deployment/mobile remain unapproved.",
   "completed": [
     "Created structured project directories and ignore rules",
     "Recorded SkinDiseaseAI requirements and deferred mobile work",
@@ -66,6 +66,7 @@
     "Prepared checksum-verified DGX SSH training handoff with GPU/environment checks and resumable E1-E4 execution instructions",
     "Upgraded the existing chatbot with English-Hindi-Hinglish routing, contextual follow-ups and extended source-grounded care notes",
     "Added explicit result-sharing/missing-context guidance, multilingual safety, localized suggestions and safe retry while preserving all model and training behavior",
-    "Verified the final upgrade with 191 repository tests including 110 backend tests, 62 Chrome checks, dependency consistency and protected-path review; live provider and real-model acceptance remain pending"
+    "Verified the final upgrade with 191 repository tests including 110 backend tests, 62 Chrome checks, dependency consistency and protected-path review; live provider and real-model acceptance remain pending",
+    "Created the ignored private Groq .env template and verified Uvicorn loading with the optional local python-dotenv dependency; key entry and live-provider acceptance remain pending"
   ]
 }

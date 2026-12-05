@@ -25,6 +25,18 @@ Open **http://127.0.0.1:8000/** and click the blue floating chat button. Review 
 
 `.env.example` documents names and defaults; the application does **not** automatically load `.env` files. Set process environment variables as above or use your own private environment loader. Restart Uvicorn after changing configuration. Keys remain server-side, are excluded from source/control, and are never returned in status, prompts or errors.
 
+### Private Groq file prepared on 2026-12-05
+
+At the user's request, the repository-root `.env` was created locally with `SKINAI_CHAT_PROVIDER=openai_compatible`, `SKINAI_CHAT_BASE_URL=https://api.groq.com/openai/v1` and `SKINAI_CHAT_MODEL=openai/gpt-oss-120b`. The API-key field was left empty. Open that private file and put your key after `SKINAI_CHAT_API_KEY=`; keep `.env.example` as a public template. The real `.env` stays ignored and is not backed up to GitHub.
+
+The optional `python-dotenv==1.2.4` loader was installed in the current local venv; it is only needed for file-based launch. On a fresh environment install it separately with `.\.venv\Scripts\python.exe -m pip install python-dotenv==1.2.4`. Start from the repository in a fresh PowerShell terminal so old shell variables do not take precedence:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --env-file .env --host 127.0.0.1 --port 8000
+```
+
+Groq's [compatible endpoint](https://console.groq.com/docs/openai), [GPT-OSS 120B JSON support](https://console.groq.com/docs/model/openai/gpt-oss-120b) and [free-plan limits](https://console.groq.com/docs/rate-limits) were checked before recommending these settings. Exact account limits and model access can change. No live Groq request or English/Hindi/Hinglish acceptance has been performed; preparing this file does not establish that acceptance. No server was started as part of file creation.
+
 | Variable | Behavior |
 | --- | --- |
 | `SKINAI_CHAT_ENABLED` | `1` enables the module; `0` disables chat routes/context capture and hides the widget after restart/reload |

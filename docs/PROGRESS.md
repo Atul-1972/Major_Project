@@ -555,3 +555,13 @@ Completed the user-authorized existing-chatbot upgrade on 2026-12-05. Added auto
 - Verified the final upgrade with 191 repository tests including 110 backend tests, 62 Chrome checks, dependency consistency and protected-path review; live provider and real-model acceptance remain pending
 
 Next action: Review the updated local chatbot after restarting Uvicorn and reloading. Ordinary AI replies require private server-side provider/model configuration; preserve the selected Groq preference and deferred activation until the user is ready. Then evaluate live English/Hindi/Hinglish quality, follow-ups and safety using docs/CHATBOT.md and docs/phase-reports/chatbot-upgrade.md. Await actual evaluated college model artifacts for real prediction explanations and scoped Grad-CAM acceptance. DGX training remains on hold until the user says to start; Phase 8, deployment and mobile require separate approval.
+
+## 2026-12-05T18:19:46.589950+00:00 — phase_7
+
+Status: awaiting_requirements
+
+Prepared the user-requested private root .env for Groq compatible chat on 2026-12-05, leaving SKINAI_CHAT_API_KEY blank for private user entry. Installed optional python-dotenv 1.2.4 in the local project venv so Uvicorn --env-file .env works. Verified Uvicorn environment-file loading and the non-secret provider/base/model settings without printing any key; pip check passed, .env is ignored and untracked, and documentation diff checks passed. Updated AGENTS.md and docs/CHATBOT.md with private-file launch instructions and pending live acceptance. No API key supplied, live provider call, application test rerun, server startup or DGX training performed. Existing 191-test/62-browser results remain historical upgrade evidence.
+
+- Created the ignored private Groq .env template and verified Uvicorn loading with the optional local python-dotenv dependency; key entry and live-provider acceptance remain pending
+
+Next action: Open the private repository-root .env and supply the Groq key after SKINAI_CHAT_API_KEY= locally, then use a fresh PowerShell terminal to start Uvicorn with --env-file .env and reload the dashboard. Keep keys out of chat, frontend and Git. Evaluate actual provider compatibility and English/Hindi/Hinglish quality/safety once private activation is ready. Real-model/Grad-CAM acceptance remains pending; DGX training is on hold and Phase 8/deployment/mobile remain unapproved.
