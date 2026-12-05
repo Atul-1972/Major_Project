@@ -1,11 +1,15 @@
 """Small lexical retrieval library of paraphrased, source-checked educational notes.
 
-Reviewed 2026-10-29. No scraped pages, images or external retrieval requests at runtime.
+Original class notes reviewed 2026-10-29; additional care notes checked 2026-12-05.
+No scraped pages, images or external retrieval requests at runtime.
 These notes are not a comprehensive dermatology knowledge base or clinical validation.
 """
 
 from dataclasses import dataclass
 import re
+
+from .conversation import conversation_context
+from .languages import normalize_text
 
 
 @dataclass(frozen=True)
@@ -16,6 +20,7 @@ class Note:
     terms: str
     passage: str
     classes: tuple = ()
+    topics: tuple = ()
 
 
 NOTES = (
@@ -51,20 +56,41 @@ NOTES = (
          'Cherry angiomas are one example of blood-vessel-related skin growths. HAM10000 vasc is broader than this one condition. Do not infer a particular subtype from the class; changing or bleeding lesions merit clinical assessment.', ('vasc',)),
     Note('skin-care', 'AAD: Dry skin care', 'https://www.aad.org/public/everyday-care/skin-care-basics/dry/moisturize-dry-skin',
          'dry skin care gentle wash itchy moisturizer moisturiser sensitive खुजली सूखी त्वचा देखभाल khujli',
-         'Gentle cleansing, avoiding irritating products, shorter warm rather than hot washes, and fragrance-free moisturising can support dry skin care. Persistent symptoms need assessment; these measures do not establish the cause of a rash or replace prescribed care.'),
+         'Gentle cleansing, avoiding irritating products, shorter warm rather than hot washes, and fragrance-free moisturising can support dry skin care. Persistent symptoms need assessment; these measures do not establish the cause of a rash or replace prescribed care.', topics=('dryness',)),
+    Note('acne-care', 'AAD: Skin-care habits and acne',
+         'https://www.aad.org/public/diseases/acne/skin-care/habits-stop',
+         'acne pimples pimple spots hygiene wash oily cleanser makeup pores dane मुंहासे मुँहासे दाने',
+         'Acne can involve blocked pores and inflamed spots. Gentle washing rather than scrubbing, products labelled non-comedogenic, removing makeup before sleep and avoiding picking or squeezing spots can support acne care. Deep, painful or persistent acne needs dermatology advice. Do not infer acne or its cause from a chat description.', topics=('acne',)),
+    Note('itch-care', 'NHS: Itchy skin', 'https://www.nhs.uk/symptoms/itchy-skin/',
+         'itch itching itchy khujli खुजली scratch scratching rash',
+         'Itching has many possible causes, including dry or irritated skin. A cool damp cloth, lukewarm rather than hot washing and unperfumed moisturising may help. Avoid scratching and perfumed products. Seek clinical advice if it persists, recurs, is severe, affects daily life, is widespread or occurs during pregnancy. These steps cannot establish the cause.', topics=('itching',)),
+    Note('irritation-care', 'NHS: Contact dermatitis', 'https://www.nhs.uk/conditions/contact-dermatitis/',
+         'rash redness red irritation irritating burning sensitive soap detergent allergy swollen swelling jalan lal lalpan sujan चकत्ते जलन लाल सूजन',
+         'Contact with an irritant or allergen can cause itchy, dry, cracked or blistered skin; this is one possible explanation, not a diagnosis of the user. Avoid known irritating products and use gentle skin care. Persistent, recurrent or severe symptoms need assessment. Sudden facial or tongue swelling or breathing difficulty needs emergency help.', topics=('rash', 'redness', 'irritation', 'swelling')),
+    Note('sun-care', 'AAD: Choosing sunscreen',
+         'https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-select-sunscreen',
+         'sun sunscreen sunblock uv spf protection prevention dhoop धूप सनस्क्रीन',
+         'For sun protection choose broad-spectrum, water-resistant sunscreen with SPF 30 or higher. Combine sunscreen with shade and protective clothing. Follow the product instructions for application and reapplication. Sunscreen does not diagnose or treat a changing lesion.'),
+    Note('dark-spots-care', 'AAD: Dark spots and skin tone',
+         'https://www.aad.org/public/everyday-care/skin-care-secrets/routine/fade-dark-spots',
+         'dark spots pigmentation hyperpigmentation discoloration discolouration marks daag rang काले दाग धब्बे रंग',
+         'Dark marks may follow inflammation or irritation and can take time to fade. Gentle non-irritating products and sun protection can help prevent additional darkening. Do not use household bleach or unverified skin-lightening products. A new, changing, bleeding or unexplained spot needs professional assessment; a chat cannot identify the cause of discoloration.', topics=('dark-spots', 'discoloration')),
 )
 
 
-def retrieve(message, prediction=None):
-    tokens = set(re.findall(r'[\w\u0900-\u097f]+', message.casefold()))
+def retrieve(message, prediction=None, history=()):
+    context = conversation_context(history, message)
+    tokens = set(re.findall(r'[\w\u0900-\u097f]+', normalize_text(message)))
     ranked = []
     code = prediction.get('code') if prediction else None
     for note in NOTES:
-        score = len(tokens & set(note.terms.split())) + (20 if code in note.classes else 0)
+        score = (len(tokens & set(normalize_text(note.terms).split())) +
+                 5 * len(set(context['concerns']) & set(note.topics)) +
+                 (20 if code in note.classes else 0))
         if score:
             ranked.append((score, note))
     ranked.sort(key=lambda item: -item[0])
-    return [note for _, note in ranked[:3]] or [NOTES[-1]]
+    return [note for _, note in ranked[:3]] or [next(note for note in NOTES if note.id == 'skin-care')]
 
 
 def sources(notes):

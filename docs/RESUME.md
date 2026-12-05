@@ -1,5 +1,7 @@
 # Resume SkinDiseaseAI
 
+**Latest chatbot work, 2026-12-05:** the user authorized upgrading the existing Phase 7 module. Read `phase-reports/chatbot-upgrade.md`, `CHATBOT.md` and the latest checkpoint for actual verification. English/Hindi/Hinglish routing, concern-aware follow-ups, expanded educational retrieval and UI retry extend the existing architecture. Groq and evaluated weights are not configured, so live-language quality and actual-model explanation acceptance remain pending. DGX training is on hold until the user says to start. Phase 8, deployment and mobile remain unapproved.
+
 Open the `Major Project/SkinDiseaseAI` repository (or the parent workspace and enter `SkinDiseaseAI`) and send:
 
 > Resume SkinDiseaseAI from AGENTS.md and .project/state.json. Read docs/PROGRESS.md and docs/APPROVALS.md. Continue the last approved phase and ask before starting any new phase. Use Python/FastAPI, do not use Node.js, and do not start smartphone development.

@@ -10,6 +10,8 @@ The system supports awareness and consultation with qualified dermatologists. It
 
 ## Requested capabilities
 
+Chatbot upgrade authorized 2026-12-05: enhance the existing module with automatic English/Hindi/Hinglish routing and manual selection, common informal text cues, non-diagnostic concern-aware follow-ups, expanded source-checked care notes, explicit missing-result/sharing guidance and retry. Retain existing session isolation, consent, trusted backend prediction capture and clear/disable controls. Do not change models, preprocessing, training, evaluation or the application theme; add no voice features. See `phase-reports/chatbot-upgrade.md` for the feature checklist and verification boundaries. Live Groq and evaluated-model acceptance remain pending; DGX training is on hold until the user says to start.
+
 Chatbot extension authorized 2026-10-29: add a floating English/Hindi dermatology information assistant, configurable LLM, current-session conversation context, trusted backend screening context, small cited retrieval library, urgent-symptom routing, no prescriptions/confirmed diagnoses/harmlessness guarantees, privacy consent and clear/delete behavior. Keep existing layout and all prediction/model/training functionality. The module must be independently disableable; never invent an LLM answer when provider configuration is absent.
 
 1. Upload a skin image for analysis.

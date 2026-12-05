@@ -60,6 +60,7 @@ class Browser:
         self.exceptions = []
         self.requests = []
         self.uploads = []
+        self.chat_payloads = []
 
     def call(self, method, **params):
         self.sequence += 1
@@ -76,6 +77,8 @@ class Browser:
                 self.requests.append(request['url'])
                 if request['method'] == 'POST':
                     self.uploads.append(request['url'])
+                    if urlsplit(request['url']).path == '/chat' and request.get('postData'):
+                        self.chat_payloads.append(json.loads(request['postData']))
             elif message.get('method') == 'Fetch.requestPaused':
                 self.intercept(message['params'])
         response = self.replies.pop(number)
@@ -332,6 +335,11 @@ def run_chat_checks(browser, base, checks):
     browser.wait("!document.getElementById('chat-panel').hidden")
     browser.wait("document.cookie === ''")
     check('chat opens with consent required and no prediction', "document.getElementById('chat-send').disabled && document.getElementById('chat-include-prediction').disabled && document.activeElement.id === 'chat-input'")
+    check('chat offers automatic detection and three explicit languages', "Array.from(document.getElementById('chat-language').options).map(o => o.value).join(',') === 'auto,en,hi,hinglish'")
+    check('chat provides five suggested questions', "document.querySelectorAll('#chat-suggestions button').length === 5 && document.getElementById('chat-suggestions').textContent.includes('prediction')")
+    browser.evaluate("document.getElementById('chat-language').value = 'hinglish'; document.getElementById('chat-language').dispatchEvent(new Event('change'))")
+    check('Hinglish selection updates suggested questions and composer', "document.getElementById('chat-suggestions').textContent.includes('khujli') && document.getElementById('chat-send').textContent === 'Bhejein' && document.querySelector('.chat-bubble.assistant').lang === 'hi-Latn'")
+    browser.evaluate("document.getElementById('chat-language').value = 'en'; document.getElementById('chat-language').dispatchEvent(new Event('change'))")
     for width, height in ((390, 844), (320, 568)):
         browser.call('Emulation.setDeviceMetricsOverride', width=width, height=height, deviceScaleFactor=1, mobile=True)
         check(f'chat fits {width}px viewport', "document.getElementById('chat-panel').getBoundingClientRect().right <= innerWidth && document.getElementById('chat-panel').getBoundingClientRect().left >= 0 && document.documentElement.scrollWidth <= innerWidth")
@@ -352,14 +360,37 @@ def run_chat_checks(browser, base, checks):
     browser.click('chat-send')
     browser.wait("!document.getElementById('chat-error').hidden")
     check('unconfigured AI shows an honest error without fake reply', "document.getElementById('chat-error').textContent.includes('not configured') && document.querySelectorAll('.chat-bubble.assistant').length === 2")
+    check('provider error exposes an enabled retry control', "!document.getElementById('chat-retry').hidden && !document.getElementById('chat-retry').disabled")
     browser.call('Fetch.enable', patterns=[{'urlPattern': base + 'chat'}])
+    user_count = browser.evaluate("document.querySelectorAll('.chat-bubble.user').length")
+    browser.routes['/chat'] = (503, {'error': {'message': 'TEST_FIXTURE_PROVIDER_FAILURE'}})
+    browser.click('chat-retry')
+    browser.wait("!document.getElementById('chat-error').hidden && !document.getElementById('chat-retry').disabled")
+    check('retry failure preserves one user bubble', f"document.querySelectorAll('.chat-bubble.user').length === {user_count}")
     browser.routes['/chat'] = (200, {'reply': '<b>TEST_CHAT_FIXTURE_ONLY</b> सामान्य जानकारी', 'mode': 'llm', 'urgency': 'routine',
+        'language': 'en',
         'sources': [{'title': 'NHS fixture source', 'url': 'https://www.nhs.uk/conditions/moles/'},
                     {'title': 'Rejected fixture link', 'url': 'javascript:alert(1)'}]})
-    browser.evaluate("document.getElementById('chat-language').value = 'hi'")
-    browser.click('chat-send')
+    browser.click('chat-retry')
     browser.wait("document.getElementById('chat-messages').textContent.includes('TEST_CHAT_FIXTURE_ONLY')")
     check('chat renders literal safe text and allowlisted sources', "!document.querySelector('#chat-messages b') && !Array.from(document.querySelectorAll('#chat-messages a')).some(a => a.href.startsWith('javascript:'))")
+    check('successful retry hides error without duplicating user text', f"document.getElementById('chat-error').hidden && document.querySelectorAll('.chat-bubble.user').length === {user_count}")
+    for code, sample in (('hi', 'मेरी त्वचा सूखी है'), ('hinglish', 'Mujhe skin pe khujli hai')):
+        browser.routes['/chat'] = (200, {'reply': 'TEST_LANGUAGE_FIXTURE_' + code, 'mode': 'llm', 'urgency': 'routine', 'language': code, 'sources': []})
+        browser.evaluate(f"document.getElementById('chat-language').value = {json.dumps(code)}; document.getElementById('chat-language').dispatchEvent(new Event('change')); document.getElementById('chat-input').value = {json.dumps(sample)}; document.getElementById('chat-input').dispatchEvent(new Event('input'))")
+        browser.click('chat-send')
+        browser.wait(f"document.getElementById('chat-messages').textContent.includes('TEST_LANGUAGE_FIXTURE_{code}') && !document.getElementById('chat-input').disabled")
+        assert browser.chat_payloads[-1]['language'] == code
+        checks.append(f'chat sends explicit {code} preference to backend')
+    browser.routes.pop('/chat')
+    browser.evaluate("document.getElementById('chat-language').value = 'en'; document.getElementById('chat-language').dispatchEvent(new Event('change')); document.getElementById('chat-input').value = 'Explain my AI prediction.'; document.getElementById('chat-input').dispatchEvent(new Event('input'))")
+    browser.click('chat-send')
+    browser.wait("document.getElementById('chat-messages').textContent.includes('No verified backend screening result') && !document.getElementById('chat-input').disabled")
+    checks.append('real missing prediction gives upload or description guidance without an LLM')
+    browser.evaluate("document.getElementById('chat-language').value = 'auto'; document.getElementById('chat-language').dispatchEvent(new Event('change')); document.getElementById('chat-input').value = 'saans nhi aa rhi'; document.getElementById('chat-input').dispatchEvent(new Event('input'))")
+    browser.click('chat-send')
+    browser.wait("document.getElementById('chat-messages').textContent.includes('intezar na karein') && !document.getElementById('chat-input').disabled")
+    check('real auto Hinglish emergency updates suggested language', "document.getElementById('chat-suggestions').textContent.includes('khujli') && Array.from(document.querySelectorAll('.chat-bubble.urgent')).some(b => b.lang === 'hi-Latn')")
     browser.click('chat-close')
     check('chat collapses and restores launcher focus', "document.getElementById('chat-panel').hidden && document.activeElement.id === 'chat-launcher'")
     browser.click('chat-launcher')

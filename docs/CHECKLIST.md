@@ -106,6 +106,18 @@ Resumed on 2026-10-26. The user subsequently authorized the complete E1-E4 super
 - [ ] Run a real configured provider conversation and evaluate English/Hindi/safety quality with the chosen model.
 - [ ] Verify explanation of a real evaluated classifier result after training.
 
+### Authorized chatbot upgrade (2026-12-05)
+
+- [x] Inspect the existing chatbot and identify retained/missing features; explain changes before implementing.
+- [x] Add Auto/manual English, Hindi and Hinglish with common shorthand cues and localized suggestions.
+- [x] Extend the existing source-grounded care library and add bounded concern-aware, non-repeating follow-up planning.
+- [x] Preserve trusted prediction capture; provide missing-result/opt-in guidance and uncalibrated-score limitations.
+- [x] Add retry without duplicate visible messages; preserve consent, clearing, session isolation and responsive theme.
+- [x] Extend multilingual safety checks; preserve all model/training/preprocessing/evaluation and dashboard behavior.
+- [x] Pass all 191 repository tests (including 110 backend tests), 62 Chrome checks, dependency consistency and diff checks. See `phase-reports/chatbot-upgrade.md`.
+- [ ] Evaluate live Groq English/Hindi/Hinglish quality/safety after private activation is resumed.
+- [ ] Verify chatbot explanation of a real evaluated model result after training; keep DGX execution on hold until the user says to start.
+
 ### Original phase completion
 
 - [x] Phase 2: acquire/audit HAM10000, grouped splits, preprocessing and a verified loader batch.

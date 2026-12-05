@@ -543,3 +543,15 @@ Prepared DGX SSH training guidance on 2026-12-05 after the user requested DGX tr
 - Prepared checksum-verified DGX SSH training handoff with GPU/environment checks and resumable E1-E4 execution instructions
 
 Next action: Obtain DGX nvidia-smi and uname -m output plus the college allocation method and persistent-storage path. Follow docs/DGX_TRAINING.md within existing E1-E4 training approvals: select a compatible environment, verify the transferred package, pass all-model GPU smoke and one saved E1 epoch before the full resumable run. Preserve existing Phase 7 scope, deferred Groq setup and pending real-model/Grad-CAM evidence; Phase 8, deployment and mobile require explicit approval.
+
+## 2026-12-05T18:09:03.119588+00:00 — phase_7
+
+Status: awaiting_requirements
+
+Completed the user-authorized existing-chatbot upgrade on 2026-12-05. Added automatic/manual English-Hindi-Hinglish routing and common shorthand normalization, bounded concern/follow-up planning, context-aware retrieval with five verified AAD/NHS care notes, explicit missing-result/opt-in guidance and uncalibrated-score wording, multilingual safety extensions, five localized suggestions and consent-aware retry without duplicate visible messages. Retained existing architecture, trusted prediction middleware, session/privacy/disable controls, website theme and all classifier/preprocessing/training/evaluation behavior; added no dependencies or voice features. Final validation: all 191 repository tests passed, including 110 backend tests; final 62 Chrome checks passed, desktop/320px screenshots reviewed, pip check and diff/protected-path checks passed. Existing Starlette/httpx test-client deprecation warning remains. Updated setup/checklist/report/approval/resume records and refreshed local chat archive. No live provider or evaluated-model acceptance claimed; no DGX job started.
+
+- Upgraded the existing chatbot with English-Hindi-Hinglish routing, contextual follow-ups and extended source-grounded care notes
+- Added explicit result-sharing/missing-context guidance, multilingual safety, localized suggestions and safe retry while preserving all model and training behavior
+- Verified the final upgrade with 191 repository tests including 110 backend tests, 62 Chrome checks, dependency consistency and protected-path review; live provider and real-model acceptance remain pending
+
+Next action: Review the updated local chatbot after restarting Uvicorn and reloading. Ordinary AI replies require private server-side provider/model configuration; preserve the selected Groq preference and deferred activation until the user is ready. Then evaluate live English/Hindi/Hinglish quality, follow-ups and safety using docs/CHATBOT.md and docs/phase-reports/chatbot-upgrade.md. Await actual evaluated college model artifacts for real prediction explanations and scoped Grad-CAM acceptance. DGX training remains on hold until the user says to start; Phase 8, deployment and mobile require separate approval.

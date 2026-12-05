@@ -21,11 +21,13 @@ class Session:
     revoked: bool = False
     shared_context: bool = False
     context_revision: int = 0
+    language: str = 'en'
 
     def erase(self):
         self.revoked = True
         self.history.clear()
         self.prediction = None
+        self.language = 'en'
 
 
 class SessionStore:

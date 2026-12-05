@@ -42,7 +42,7 @@
   panel.setAttribute("aria-label", "Skin information assistant");
   const header = element("header", "chat-head");
   const title = element("div");
-  title.append(element("h2", "", "Skin information assistant"), element("p", "", "Education, not a diagnosis · English / हिंदी"));
+  title.append(element("h2", "", "Skin information assistant"), element("p", "", "English / हिंदी / Hinglish · Not a doctor"));
   const actions = element("div", "chat-head-actions");
   const clear = element("button", "chat-icon-button", "Clear");
   clear.type = "button";
@@ -60,7 +60,10 @@
   const language = element("select");
   language.id = "chat-language";
   language.setAttribute("aria-label", "Chat language");
-  [["auto", "Auto / स्वतः"], ["en", "English"], ["hi", "हिंदी"]].forEach(([value, label]) => {
+  const supported = Array.isArray(config.languages) ? config.languages : [
+    { code: "en", label: "English" }, { code: "hi", label: "हिंदी" }, { code: "hinglish", label: "Hinglish" }
+  ];
+  [["auto", "Auto / स्वतः"], ...supported.map((entry) => [entry.code, entry.label])].forEach(([value, label]) => {
     const option = element("option", "", label);
     option.value = value;
     language.append(option);
@@ -77,10 +80,17 @@
   typing.hidden = true;
   const suggestions = element("div", "chat-suggestions");
   suggestions.setAttribute("aria-label", "Suggested questions");
+  suggestions.id = "chat-suggestions";
   const error = element("div", "chat-error");
   error.id = "chat-error";
   error.setAttribute("role", "alert");
   error.hidden = true;
+  const errorText = element("span");
+  const retry = element("button", "chat-retry", "Retry");
+  retry.id = "chat-retry";
+  retry.type = "button";
+  retry.hidden = true;
+  error.append(errorText, retry);
   const notice = element("p", "chat-notice", "Text and opted-in screening labels may be sent to the configured AI provider. No image is shared. Avoid names, contact details or other identifying information.");
   const consentLabel = element("label", "chat-consent");
   const consent = element("input");
@@ -114,7 +124,15 @@
   let controller = null;
   let epoch = 0;
   let contextReset = Promise.resolve();
+  let lastFailed = null;
+  let detectedLanguage = "en";
   const headers = { "X-SkinAI-Chat": "1" };
+  const prompts = {
+    en: ["Why is my skin itching?", "What causes acne?", "Explain my AI prediction.", "How can I take care of my skin?", "When should I consult a dermatologist?"],
+    hi: ["मेरी त्वचा में खुजली क्यों है?", "मुंहासे क्यों होते हैं?", "मेरा AI स्क्रीनिंग परिणाम समझाएँ।", "त्वचा की देखभाल कैसे करूँ?", "त्वचा रोग विशेषज्ञ को कब दिखाऊँ?"],
+    hinglish: ["Meri skin mein khujli kyu hai?", "Pimples kyu hote hain?", "Mera AI prediction samjhao.", "Skin ki care kaise karun?", "Dermatologist ko kab dikhana chahiye?"]
+  };
+  const uiLanguage = () => language.value === "auto" ? detectedLanguage : language.value;
   const update = () => {
     send.disabled = busy || !consent.checked || !input.value.trim();
     input.disabled = busy;
@@ -122,9 +140,13 @@
     consent.disabled = busy;
     typing.hidden = !busy;
     messages.setAttribute("aria-busy", String(busy));
+    retry.disabled = busy || !consent.checked || !lastFailed;
+    suggestions.querySelectorAll("button").forEach((button) => { button.disabled = busy; });
   };
   function bubble(role, value, response = {}) {
     const item = element("div", `chat-bubble ${role}${response.urgency && response.urgency !== "routine" ? " urgent" : ""}`, value);
+    const code = response.language || uiLanguage();
+    item.lang = supported.find((entry) => entry.code === code)?.html_lang || (code === "hinglish" ? "hi-Latn" : code);
     if (Array.isArray(response.sources) && response.sources.length) {
       const citations = element("div", "chat-sources");
       response.sources.forEach((source) => {
@@ -143,8 +165,30 @@
     messages.append(item);
     messages.scrollTop = messages.scrollHeight;
   }
-  const welcome = () => bubble("assistant", "Hello! I can explain skin-health information and any available screening result. I cannot diagnose or prescribe. What would you like to know?\n\nनमस्ते! मैं त्वचा की सामान्य जानकारी समझा सकता हूँ। मैं निदान या दवा नहीं बता सकता।");
-  function showError(value) { error.textContent = value; error.hidden = false; }
+  const welcome = () => bubble("assistant", {
+    en: "Hello! I can explain skin-care information and available screening results. I am not a doctor and cannot diagnose or prescribe. You can write in English, हिंदी or Hinglish.",
+    hi: "नमस्ते! मैं त्वचा की सामान्य जानकारी और उपलब्ध स्क्रीनिंग परिणाम समझा सकता हूँ। मैं डॉक्टर नहीं हूँ और निदान या दवा नहीं बता सकता।",
+    hinglish: "Namaste! Main skin-care information aur available screening results samjha sakta hoon. Main doctor nahi hoon; diagnosis ya dawa nahi bata sakta."
+  }[uiLanguage()]);
+  function showError(value, retryable = false) {
+    errorText.textContent = value;
+    error.hidden = false;
+    retry.hidden = !retryable;
+  }
+  function renderLanguage() {
+    const code = uiLanguage();
+    suggestions.replaceChildren();
+    (prompts[code] || prompts.en).forEach((question) => {
+      const button = element("button", "", question);
+      button.type = "button";
+      button.addEventListener("click", () => { if (!busy) { input.value = question; update(); input.focus(); } });
+      suggestions.append(button);
+    });
+    input.placeholder = { en: "Ask a skin-health question…", hi: "अपना त्वचा संबंधी सवाल पूछें…", hinglish: "Apni skin ka sawal poochhein…" }[code];
+    send.textContent = { en: "Send", hi: "भेजें", hinglish: "Bhejein" }[code];
+    retry.textContent = { en: "Retry", hi: "फिर प्रयास करें", hinglish: "Dobara try karein" }[code];
+    update();
+  }
 
   async function loadSession(restore = false) {
     const stamp = epoch;
@@ -175,27 +219,31 @@
   panel.addEventListener("keydown", (event) => { if (event.key === "Escape") toggle(false); });
   input.addEventListener("input", update);
   consent.addEventListener("change", update);
+  language.addEventListener("change", () => {
+    lastFailed = null;
+    retry.hidden = true;
+    renderLanguage();
+    if (messages.children.length === 1) { messages.replaceChildren(); welcome(); }
+  });
+  context.addEventListener("change", () => { lastFailed = null; retry.hidden = true; update(); });
   input.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
       event.preventDefault();
       if (!send.disabled) form.requestSubmit();
     }
   });
-  ["How can I care for dry skin?", "Explain my screening result", "खुजली कब डॉक्टर को दिखानी चाहिए?"].forEach((question) => {
-    const button = element("button", "", question);
-    button.type = "button";
-    button.addEventListener("click", () => { if (!busy) { input.value = question; update(); input.focus(); } });
-    suggestions.append(button);
-  });
   clear.addEventListener("click", async () => {
     epoch += 1;
     if (controller) controller.abort();
     busy = false;
+    lastFailed = null;
+    detectedLanguage = "en";
     consent.checked = false;
     context.checked = false;
     context.disabled = true;
     input.value = "";
     messages.replaceChildren();
+    renderLanguage();
     welcome();
     error.hidden = true;
     clear.disabled = true;
@@ -207,46 +255,74 @@
     catch { showError("The server could not clear the chat. Please retry Clear before continuing. / चैट मिट नहीं सकी; फिर प्रयास करें।"); }
     finally { clear.disabled = false; input.focus(); }
   });
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (send.disabled) return;
-    const message = input.value.trim();
+  async function sendMessage(payload, repeat = false) {
+    if (busy || !consent.checked) return;
+    const message = payload.message;
     const stamp = epoch;
     busy = true;
     update();
     error.hidden = true;
-    bubble("user", message);
+    if (!repeat) bubble("user", message);
     const requestController = new AbortController();
     controller = requestController;
     const timeout = setTimeout(() => requestController.abort(), 40000);
     try {
       await contextReset;
       const response = await fetch("/chat", { method: "POST", headers: { ...headers, "Content-Type": "application/json" },
-        signal: requestController.signal, body: JSON.stringify({ message, consent: true,
-          language: language.value, include_prediction: context.checked }) });
+        signal: requestController.signal, body: JSON.stringify(payload) });
       const data = await response.json();
       if (stamp !== epoch) return;
-      if (!response.ok) throw new Error(data.error?.message || "The chat service could not respond.");
+      if (!response.ok) {
+        const failure = new Error(data.error?.message || "The chat service could not respond.");
+        failure.retryable = [429, 503].includes(response.status);
+        throw failure;
+      }
       if (typeof data.reply !== "string") throw new Error("Unexpected chat response. Please try again.");
       bubble("assistant", data.reply, data);
+      lastFailed = null;
+      if (prompts[data.language]) { detectedLanguage = data.language; renderLanguage(); }
       input.value = "";
     } catch (failure) {
-      if (stamp === epoch) showError(failure.name === "AbortError" ? "Chat timed out. Please try again. / समय समाप्त; फिर प्रयास करें।" : failure.message || "Chat is unavailable. Try again.");
+      if (stamp === epoch) {
+        lastFailed = payload;
+        const code = uiLanguage();
+        let message = failure.name === "AbortError" ? "Chat timed out. Please try again." : failure.message || "Chat is unavailable. Try again.";
+        if (code === "hi") message = "चैट उत्तर नहीं दे सकी। फिर प्रयास करें; सेवा उपलब्ध न होने पर बाद में कोशिश करें।";
+        if (code === "hinglish") message = "Chat jawab nahi de saki. Dobara try karein; service unavailable ho to baad mein koshish karein.";
+        showError(message, failure.retryable !== false);
+      }
     } finally {
       clearTimeout(timeout);
       if (stamp === epoch) { busy = false; controller = null; update(); input.focus(); }
     }
+  }
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (send.disabled) return;
+    const payload = { message: input.value.trim(), consent: true, language: language.value, include_prediction: context.checked };
+    const repeat = lastFailed && Object.keys(payload).every((key) => lastFailed[key] === payload[key]);
+    sendMessage(payload, repeat);
   });
+  retry.addEventListener("click", () => { if (!retry.disabled && lastFailed) sendMessage({ ...lastFailed }, true); });
   // A same-origin event contains no prediction payload. The server retains authority.
   window.addEventListener("skinai:screening-context", (event) => {
     if (event.detail === "clear") {
+      epoch += 1;
+      if (controller) controller.abort();
+      busy = false;
+      lastFailed = null;
+      error.hidden = true;
       context.checked = false;
       context.disabled = true;
+      messages.replaceChildren();
+      welcome();
+      update();
       contextReset = fetch("/chat/context", { method: "DELETE", headers }).then((response) => {
         if (!response.ok) throw new Error();
       });
       contextReset.catch(() => { if (!panel.hidden) showError("Could not clear screening context. Clear the chat before continuing."); });
     } else if (!panel.hidden) loadSession();
   });
+  renderLanguage();
   welcome();
 })();

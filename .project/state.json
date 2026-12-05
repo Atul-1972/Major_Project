@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "project": "SkinDiseaseAI",
-  "updated_at": "2026-12-05T17:33:18.419958+00:00",
+  "updated_at": "2026-12-05T18:09:03.119588+00:00",
   "phase": "phase_7",
-  "status": "awaiting_approval",
-  "summary": "Prepared DGX SSH training guidance on 2026-12-05 after the user requested DGX training and confirmed SSH/terminal access. Added docs/DGX_TRAINING.md covering private complete-package transfer, architecture/driver and allocation discovery, conditional pinned environment setup, GPU smoke, one saved E1 epoch, sequential E1-E4 resume, Slurm alternatives and result return. Verified the existing 2,973,268,386-byte training ZIP SHA-256 against its receipt, checked included launcher hashes and CLI flags, and checked documentation formatting. Refreshed local chat archives. No application code, training package contents or phase approvals changed; no DGX connection, Linux installation, GPU test or training executed.",
-  "next_action": "Obtain DGX nvidia-smi and uname -m output plus the college allocation method and persistent-storage path. Follow docs/DGX_TRAINING.md within existing E1-E4 training approvals: select a compatible environment, verify the transferred package, pass all-model GPU smoke and one saved E1 epoch before the full resumable run. Preserve existing Phase 7 scope, deferred Groq setup and pending real-model/Grad-CAM evidence; Phase 8, deployment and mobile require explicit approval.",
+  "status": "awaiting_requirements",
+  "summary": "Completed the user-authorized existing-chatbot upgrade on 2026-12-05. Added automatic/manual English-Hindi-Hinglish routing and common shorthand normalization, bounded concern/follow-up planning, context-aware retrieval with five verified AAD/NHS care notes, explicit missing-result/opt-in guidance and uncalibrated-score wording, multilingual safety extensions, five localized suggestions and consent-aware retry without duplicate visible messages. Retained existing architecture, trusted prediction middleware, session/privacy/disable controls, website theme and all classifier/preprocessing/training/evaluation behavior; added no dependencies or voice features. Final validation: all 191 repository tests passed, including 110 backend tests; final 62 Chrome checks passed, desktop/320px screenshots reviewed, pip check and diff/protected-path checks passed. Existing Starlette/httpx test-client deprecation warning remains. Updated setup/checklist/report/approval/resume records and refreshed local chat archive. No live provider or evaluated-model acceptance claimed; no DGX job started.",
+  "next_action": "Review the updated local chatbot after restarting Uvicorn and reloading. Ordinary AI replies require private server-side provider/model configuration; preserve the selected Groq preference and deferred activation until the user is ready. Then evaluate live English/Hindi/Hinglish quality, follow-ups and safety using docs/CHATBOT.md and docs/phase-reports/chatbot-upgrade.md. Await actual evaluated college model artifacts for real prediction explanations and scoped Grad-CAM acceptance. DGX training remains on hold until the user says to start; Phase 8, deployment and mobile require separate approval.",
   "completed": [
     "Created structured project directories and ignore rules",
     "Recorded SkinDiseaseAI requirements and deferred mobile work",
@@ -63,6 +63,9 @@
     "Saved user-requested pause during the next-phase review; Phase 8 remains unstarted and unapproved",
     "Resumed the project on 2026-11-07, reviewed the clean saved boundary and provided the local run command; Phase 8 remains awaiting explicit approval",
     "Prepared portable account-continuity context, reviewed source archive and continuation instructions without changing phase approvals",
-    "Prepared checksum-verified DGX SSH training handoff with GPU/environment checks and resumable E1-E4 execution instructions"
+    "Prepared checksum-verified DGX SSH training handoff with GPU/environment checks and resumable E1-E4 execution instructions",
+    "Upgraded the existing chatbot with English-Hindi-Hinglish routing, contextual follow-ups and extended source-grounded care notes",
+    "Added explicit result-sharing/missing-context guidance, multilingual safety, localized suggestions and safe retry while preserving all model and training behavior",
+    "Verified the final upgrade with 191 repository tests including 110 backend tests, 62 Chrome checks, dependency consistency and protected-path review; live provider and real-model acceptance remain pending"
   ]
 }
