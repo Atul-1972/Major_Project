@@ -1,5 +1,16 @@
 # Resume SkinDiseaseAI
 
+**Latest save/pause, 2026-12-05:** the user asked to save, push to GitHub and continue tomorrow. Work is paused until explicit resumption. The chatbot upgrade and private `.env` setup are saved; earlier verification was 191 repository tests (110 backend tests included) and 62 Chrome checks. No tests were rerun for this documentation-only pause. Keep `.env`, credentials, datasets, weights and chat archives out of GitHub. Never read or print the private key on resume.
+
+The user's last reported launch failed because PowerShell was in `Major Project`, not `SkinDiseaseAI`. A successful restart or live Groq conversation has not been verified. After explicit resumption, use a fresh PowerShell terminal:
+
+```powershell
+cd "C:\Users\ATUL KUMAR AGRAHARI\OneDrive\Desktop\Major Project\SkinDiseaseAI"
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --env-file .env --host 127.0.0.1 --port 8000
+```
+
+Open http://127.0.0.1:8000/ and use `CHATBOT.md` for setup and acceptance checks. The user supplies the Groq key privately; its current value was not inspected. DGX training remains on hold until the user says to start. Real-model/Grad-CAM acceptance remains pending; Phase 8/deployment/mobile require separate approval.
+
 **Latest chatbot work, 2026-12-05:** the user authorized upgrading the existing Phase 7 module. Read `phase-reports/chatbot-upgrade.md`, `CHATBOT.md` and the latest checkpoint for actual verification. English/Hindi/Hinglish routing, concern-aware follow-ups, expanded educational retrieval and UI retry extend the existing architecture. Groq and evaluated weights are not configured, so live-language quality and actual-model explanation acceptance remain pending. DGX training is on hold until the user says to start. Phase 8, deployment and mobile remain unapproved.
 
 Open the `Major Project/SkinDiseaseAI` repository (or the parent workspace and enter `SkinDiseaseAI`) and send:

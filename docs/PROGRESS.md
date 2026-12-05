@@ -565,3 +565,13 @@ Prepared the user-requested private root .env for Groq compatible chat on 2026-1
 - Created the ignored private Groq .env template and verified Uvicorn loading with the optional local python-dotenv dependency; key entry and live-provider acceptance remain pending
 
 Next action: Open the private repository-root .env and supply the Groq key after SKINAI_CHAT_API_KEY= locally, then use a fresh PowerShell terminal to start Uvicorn with --env-file .env and reload the dashboard. Keep keys out of chat, frontend and Git. Evaluate actual provider compatibility and English/Hindi/Hinglish quality/safety once private activation is ready. Real-model/Grad-CAM acceptance remains pending; DGX training is on hold and Phase 8/deployment/mobile remain unapproved.
+
+## 2026-12-05T18:24:45.503805+00:00 — phase_7
+
+Status: paused
+
+User requested saving, GitHub backup and pausing until tomorrow on 2026-12-05. Saved documentation-only pause and resume instructions, preserving the completed chatbot upgrade, private ignored .env and optional python-dotenv 1.2.4 setup. Recorded the reported PowerShell launch failure from the parent Major Project directory and the correct cd-to-SkinDiseaseAI plus Uvicorn --env-file .env command. Current key contents were not read; successful user startup and live Groq compatibility/language/safety acceptance remain unverified. Historical upgrade validation is 191 repository tests including 110 backend tests and 62 Chrome checks; no tests rerun for this documentation-only save. Diff whitespace checks passed and local conversation archives refreshed. No application changes, server startup, live provider calls or training performed. Save the authorized source-only backup, then stop until explicit resumption.
+
+- Saved the user-requested 2026-12-05 pause and exact next-session launch instructions while preserving private configuration and outstanding acceptance gates
+
+Next action: Wait for explicit user resumption. Inspect Git and this checkpoint; preserve the private .env without reading or exposing its key. Start from the SkinDiseaseAI directory using the saved command in docs/RESUME.md and docs/CHATBOT.md, then verify actual startup and live Groq English/Hindi/Hinglish behavior when ready. Preserve pending college training, evaluated-model and scoped Grad-CAM evidence. DGX training remains on hold; Phase 8, deployment and mobile require separate approval.
